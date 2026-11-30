@@ -5,13 +5,16 @@ class Model:
     def __init__(self):
         self._nodes = None
         self._edges = None
-        self.G = nx.Graph()
 
     def costruisci_grafo(self, threshold):
         """
         Costruisce il grafo (self.G) inserendo tutte le Filiali (i nodi) presenti e filtrando i Collegamenti con
         importo medio per bonifico >= threshold (euro)
         """
+
+        #azzero il grafo precedente, altrimenti ogni volta che rischiaccio "analizza filiali" mi mantiene i collegamenti di prima
+        self.G = nx.Graph()
+
         filiali = DAO.get_filiali()
         for filiale in filiali:
             self.G.add_node(filiali[filiale].id)
