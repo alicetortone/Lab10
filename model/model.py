@@ -14,7 +14,7 @@ class Model:
         """
         filiali = DAO.get_filiali()
         for filiale in filiali:
-            self.G.add_node(filiale)
+            self.G.add_node(filiali[filiale].id)
 
         bonifici = DAO.get_bonifici()
         for bonifico in bonifici:
@@ -61,8 +61,15 @@ class Model:
         Restituisce tutti i Collegamenti (gli edges) con i corrispondenti pesi
         :return: gli edges del grafo con gli attributi (il weight)
         """
-        pesi = []
-        for edges in self.G.edges():
-            peso = self.G[edges[0]][edges[1]]
-            pesi.append(peso)
-        return pesi
+        edges = []
+        filiali = DAO.get_filiali()
+
+        for edge in self.G.edges():
+            f1 = filiali[edge[0]]
+            f2 = filiali[edge[1]]
+            valore = self.G[edge[0]][edge[1]]["peso"]
+            collegamento = [f1.nome, f1.provincia, f2.nome, f2.provincia, valore]
+            edges.append(collegamento)
+
+        return edges
+
