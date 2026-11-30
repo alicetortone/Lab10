@@ -12,25 +12,57 @@ class Model:
         Costruisce il grafo (self.G) inserendo tutte le Filiali (i nodi) presenti e filtrando i Collegamenti con
         importo medio per bonifico >= threshold (euro)
         """
-        # TODO
+        filiali = DAO.get_filiali()
+        for filiale in filiali:
+            self.G.add_node(filiale)
+
+        bonifici = DAO.get_bonifici()
+        for bonifico in bonifici:
+            if not self.G.has_edge(bonifici[bonifico].id_filiale_origine, bonifici[bonifico].id_filiale_destinazione):
+                valor_medio = self.get_valor_medio(bonifici[bonifico].id_filiale_origine, bonifici[bonifico].id_filiale_destinazione)
+                if valor_medio >= threshold:
+                    self.G.add_edge(bonifici[bonifico].id_filiale_origine, bonifici[bonifico].id_filiale_destinazione, peso = valor_medio)
+
+    def get_valor_medio(self, id_filiale_origine, id_filiale_destinazione):
+        valore_tot = 0
+        n = 0
+        bonifici = DAO.get_bonifici()
+        for bonifico in bonifici:
+            if (bonifici[bonifico].id_filiale_origine == id_filiale_origine and bonifici[bonifico].id_filiale_destinazione == id_filiale_destinazione) or (bonifici[bonifico].id_filiale_origine == id_filiale_destinazione and bonifici[bonifico].id_filiale_destinazione == id_filiale_origine):
+                valore_tot += bonifici[bonifico].importo
+                n += 1
+
+        if n !=0:
+            valore_medio = valore_tot/n
+        else:
+            valore_medio = 0
+
+        return valore_medio
+
 
     def get_num_edges(self):
         """
         Restituisce il numero di Collegamenti (edges) del grafo
         :return: numero di edges del grafo
         """
-        # TODO
+        n_edges = len(self.G.edges())
+        return n_edges
 
     def get_num_nodes(self):
         """
         Restituisce il numero di Filiali (nodi) del grafo
         :return: numero di nodi del grafo
         """
-        # TODO
+        n_nodes = len(self.G.nodes())
+        return n_nodes
 
     def get_all_edges(self):
         """
         Restituisce tutti i Collegamenti (gli edges) con i corrispondenti pesi
         :return: gli edges del grafo con gli attributi (il weight)
         """
-        # TODO
+        pesi = []
+        for edges in self.G.edges():
+            peso = self.G[edges[0]][edges[1]]
+            pesi.append(peso)
+        return pesi
