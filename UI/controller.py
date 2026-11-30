@@ -22,6 +22,10 @@ class Controller:
             self._view.show_alert("Seleziona un importo valido")
             return
 
+        if importo < 0:
+            self._view.show_alert("Inserisci un importo positivo")
+            return
+
         self._model.costruisci_grafo(importo)
 
         numero_nodes = self._model.get_num_nodes()

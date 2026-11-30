@@ -5,6 +5,7 @@ class Model:
     def __init__(self):
         self._nodes = None
         self._edges = None
+        self.G = nx.Graph()
 
     def costruisci_grafo(self, threshold):
         """
@@ -21,7 +22,7 @@ class Model:
 
         bonifici = DAO.get_bonifici()
         for bonifico in bonifici:
-            if not self.G.has_edge(bonifici[bonifico].id_filiale_origine, bonifici[bonifico].id_filiale_destinazione):
+            if (bonifici[bonifico].id_filiale_origine != bonifici[bonifico].id_filiale_destinazione and not self.G.has_edge(bonifici[bonifico].id_filiale_origine, bonifici[bonifico].id_filiale_destinazione)):
                 valor_medio = self.get_valor_medio(bonifici[bonifico].id_filiale_origine, bonifici[bonifico].id_filiale_destinazione)
                 if valor_medio >= threshold:
                     self.G.add_edge(bonifici[bonifico].id_filiale_origine, bonifici[bonifico].id_filiale_destinazione, peso = valor_medio)
